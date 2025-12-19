@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Our Services - Secure E-Post Office{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-primary text-white py-5 position-relative overflow-hidden">
+    <div class="container position-relative z-1">
+        <div class="row align-items-center py-4">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-3">World-Class Postal Services</h1>
+                <p class="lead mb-4 opacity-90">Experience the next generation of logistics with our secure, fast, and reliable delivery solutions tailored for your needs.</p>
+                <div class="d-flex gap-3">
+                    <a href="#services-grid" class="btn btn-light btn-lg fw-bold text-primary rounded-pill px-4">Explore Services</a>
+                    <a href="{% url 'services:price_calculator' %}" class="btn btn-outline-light btn-lg fw-bold rounded-pill px-4">Check Rates</a>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block text-center">
+                <i class="fas fa-shipping-fast fa-10x opacity-25"></i>
+            </div>
+        </div>
+    </div>
+    <!-- Decorative Background -->
+    <div class="position-absolute top-0 end-0 h-100 w-50 bg-white opacity-10" style="transform: skewX(-20deg) translateX(20%);"></div>
+</div>
+
+<!-- Services Grid -->
+<div id="services-grid" class="bg-light py-5">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 mb-3 fw-bold">WHAT WE OFFER</span>
+            <h2 class="fw-bold display-6">Comprehensive Logistics Solutions</h2>
+            <p class="text-muted lead">From local letters to international cargo, we handle it all.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for service in services %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm hover-shadow transition-all rounded-4 overflow-hidden">
+                    <div class="position-relative">
+                        {% if service.image %}
+                        <img src="{{ service.image.url }}" class="card-img-top" alt="{{ service.name }}" style="height: 220px; object-fit: cover;">
+                        {% else %}
+                        <div class="bg-light text-primary d-flex align-items-center justify-content-center" style="height: 220px;">
+                            <i class="{{ service.icon }} fa-5x opacity-50"></i>
+                        </div>
+                        {% endif %}
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-white text-primary shadow-sm py-2 px-3 rounded-pill">
+                                <i class="fas fa-star text-warning me-1"></i> Popular
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                <i class="{{ service.icon }} fa-lg"></i>
+                            </div>
+                            <h4 class="card-title fw-bold mb-0">{{ service.name }}</h4>
+                        </div>
+                        <p class="card-text text-muted mb-4 flex-grow-1">{{ service.description|truncatewords:25 }}</p>
+                        
+                        <div class="border-top pt-3 mt-auto">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Starting From</small>
+                                    <span class="fw-bold text-primary fs-4">₹{{ service.base_price }}</span>
+                                </div>
+                                <a href="{% url 'services:service_detail' service.slug %}" class="btn btn-primary rounded-pill px-4 fw-bold">
+                                    Details <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="text-muted">
+                    <i class="fas fa-box-open fa-4x mb-3 opacity-50"></i>
+                    <h3>No services available</h3>
+                    <p>Please check back later for updates.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container py-5 my-5">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+            <h2 class="fw-bold display-6 mb-4">Why Choose SecurePost?</h2>
+            <p class="lead text-muted mb-4">We combine traditional reliability with modern technology to deliver the best postal experience.</p>
+            
+            <div class="d-flex mb-4">
+                <div class="flex-shrink-0">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle p-3">
+                        <i class="fas fa-shield-alt fa-lg"></i>
+                    </div>
+                </div>
+                <div class="ms-3">
+                    <h5 class="fw-bold">Secure Handling</h5>
+                    <p class="text-muted mb-0">Every package is handled with utmost care and security protocols.</p>
+                </div>
+            </div>
+            
+            <div class="d-flex mb-4">
+                <div class="flex-shrink-0">
+                    <div class="bg-info bg-opacity-10 text-info rounded-circle p-3">
+                        <i class="fas fa-clock fa-lg"></i>
+                    </div>
+                </div>
+                <div class="ms-3">
+                    <h5 class="fw-bold">On-Time Delivery</h5>
+                    <p class="text-muted mb-0">We value your time. Our optimized network ensures timely deliveries.</p>
+                </div>
+            </div>
+
+            <div class="d-flex">
+                <div class="flex-shrink-0">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3">
+                        <i class="fas fa-headset fa-lg"></i>
+                    </div>
+                </div>
+                <div class="ms-3">
+                    <h5 class="fw-bold">24/7 Support</h5>
+                    <p class="text-muted mb-0">Our dedicated support team is always ready to assist you.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 offset-lg-1">
+            <div class="bg-light rounded-4 p-5 text-center position-relative overflow-hidden">
+                <div class="position-relative z-1">
+                    <h3 class="fw-bold mb-3">Ready to Ship?</h3>
+                    <p class="text-muted mb-4">Get an instant quote for your shipment now.</p>
+                    <a href="{% url 'services:price_calculator' %}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm">Calculate Price</a>
+                </div>
+                <i class="fas fa-calculator position-absolute bottom-0 end-0 text-primary opacity-10" style="font-size: 15rem; transform: translate(20%, 20%);"></i>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

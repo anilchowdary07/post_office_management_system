@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Tracking Result - {{ shipment.tracking_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-primary mb-0">Shipment Progress</h5>
+                    <span class="badge {% if shipment.current_status == 'delivered' %}bg-success{% elif shipment.current_status == 'cancelled' or shipment.current_status == 'failed' %}bg-danger{% else %}bg-primary{% endif %} rounded-pill px-3">
+                        {{ shipment.get_current_status_display }}
+                    </span>
+                </div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated {% if shipment.current_status == 'delivered' %}bg-success{% elif shipment.current_status == 'cancelled' or shipment.current_status == 'failed' %}bg-danger{% endif %}" 
+                         role="progressbar" 
+                         style="width: {{ progress }}%" 
+                         aria-valuenow="{{ progress }}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-2 text-muted small fw-bold text-uppercase">
+                    <span>Picked Up</span>
+                    <span>In Transit</span>
+                    <span>Out for Delivery</span>
+                    <span>Delivered</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Shipment Details -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-primary text-white p-3 rounded-top-4">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-box me-2"></i>Shipment Details</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <small class="text-muted text-uppercase fw-bold">Tracking Number</small>
+                        <h4 class="fw-bold text-primary">{{ shipment.tracking_number }}</h4>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted text-uppercase fw-bold">Service</small>
+                        <p class="fw-bold mb-0">{{ shipment.service.name }}</p>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-12 mb-2">
+                            <small class="text-muted text-uppercase fw-bold">Package Contents</small>
+                            <p class="fw-bold mb-0" style="white-space: pre-line;">{{ shipment.product_name }}</p>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted text-uppercase fw-bold">Total Items</small>
+                            <p class="fw-bold mb-0">{{ shipment.quantity }}</p>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted text-uppercase fw-bold">Weight</small>
+                            <p class="fw-bold mb-0">{{ shipment.weight }} kg</p>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted text-uppercase fw-bold">Current Status</small>
+                        <p class="fw-bold mb-0 text-capitalize">
+                            {% if shipment.current_status == 'delivered' %}
+                                <span class="text-success"><i class="fas fa-check-circle me-1"></i>Delivered</span>
+                            {% else %}
+                                <span class="text-primary">{{ shipment.get_current_status_display }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted text-uppercase fw-bold">Estimated Delivery</small>
+                        <p class="fw-bold mb-0">{{ shipment.estimated_delivery|date:"M d, Y" }}</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <small class="text-muted text-uppercase fw-bold">From</small>
+                        <p class="mb-0">{{ shipment.sender.get_full_name|default:"Sender" }}</p>
+                    </div>
+                    <div class="mb-4">
+                        <small class="text-muted text-uppercase fw-bold">To</small>
+                        <p class="mb-0">{{ shipment.recipient_name }}</p>
+                        <p class="small text-muted">{{ shipment.recipient_address }}</p>
+                    </div>
+
+                    {% if can_edit or can_cancel %}
+                    <hr class="my-3">
+                    <div class="d-grid gap-2">
+                        {% if can_edit %}
+                        <a href="{% url 'tracking:edit_shipment' shipment.tracking_number %}" class="btn btn-outline-primary btn-sm rounded-3">
+                            <i class="fas fa-edit me-2"></i>Edit Shipment
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'tracking:download_shipping_label' shipment.tracking_number %}" class="btn btn-outline-success btn-sm rounded-3">
+                            <i class="fas fa-barcode me-2"></i>Download Label
+                        </a>
+                        {% if can_cancel %}
+                        <a href="{% url 'tracking:cancel_shipment' shipment.tracking_number %}" class="btn btn-outline-danger btn-sm rounded-3">
+                            <i class="fas fa-times-circle me-2"></i>Cancel Shipment
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tracking History -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white p-4 border-bottom-0">
+                    <h4 class="mb-0 fw-bold"><i class="fas fa-history me-2 text-primary"></i>Tracking History</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="timeline">
+                        {% for event in events %}
+                        <div class="timeline-item pb-4 ps-4 border-start border-2 {% if forloop.first %}border-primary{% else %}border-light{% endif %} position-relative">
+                            <div class="position-absolute top-0 start-0 translate-middle rounded-circle p-1 {% if forloop.first %}bg-primary{% else %}bg-secondary{% endif %} text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 32px; height: 32px;">
+                                {% if event.status == 'picked_up' %}
+                                    <i class="fas fa-box"></i>
+                                {% elif event.status == 'in_transit' %}
+                                    <i class="fas fa-truck"></i>
+                                {% elif event.status == 'out_for_delivery' %}
+                                    <i class="fas fa-shipping-fast"></i>
+                                {% elif event.status == 'delivered' %}
+                                    <i class="fas fa-check"></i>
+                                {% else %}
+                                    <i class="fas fa-circle"></i>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-start ms-2">
+                                <div>
+                                    <h5 class="fw-bold mb-1 {% if forloop.first %}text-primary{% endif %}">{{ event.get_status_display }}</h5>
+                                    <p class="text-muted mb-2">{{ event.description }}</p>
+                                    <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>{{ event.location }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <p class="mb-0 fw-bold">{{ event.timestamp|date:"M d" }}</p>
+                                    <small class="text-muted">{{ event.timestamp|date:"H:i" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-info-circle fa-3x text-muted mb-3 opacity-50"></i>
+                            <p class="text-muted">No tracking updates available yet.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

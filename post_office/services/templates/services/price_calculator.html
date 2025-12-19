@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Price Calculator - Secure E-Post Office{% endblock %}
+
+{% block content %}
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-header bg-primary text-white p-4 text-center">
+                        <h2 class="mb-0 fw-bold"><i class="fas fa-calculator me-2"></i>Shipping Calculator</h2>
+                        <p class="mb-0 opacity-75">Estimate your shipping costs instantly</p>
+                    </div>
+                    <div class="card-body p-5">
+                        <form method="POST" class="mb-4">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label for="service" class="form-label fw-bold">Select Service</label>
+                                    <select class="form-select form-select-lg" id="service" name="service" required>
+                                        <option value="" selected disabled>Choose a service...</option>
+                                        {% for s in services %}
+                                        <option value="{{ s.id }}" {% if request.POST.service|add:"0" == s.id %}selected{% endif %}>
+                                            {{ s.name }} (Base: ₹{{ s.base_price }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="weight" class="form-label fw-bold">Weight (kg)</label>
+                                    <div class="input-group input-group-lg">
+                                        <input type="number" step="0.1" min="0.1" class="form-control" id="weight" name="weight" value="{{ request.POST.weight }}" required placeholder="0.0">
+                                        <span class="input-group-text">kg</span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="destination" class="form-label fw-bold">Destination Type</label>
+                                    <select class="form-select form-select-lg" id="destination" name="destination" required>
+                                        <option value="local" {% if request.POST.destination == 'local' %}selected{% endif %}>Local (Within City)</option>
+                                        <option value="national" {% if request.POST.destination == 'national' or not request.POST.destination %}selected{% endif %}>National (Within India)</option>
+                                        <option value="international" {% if request.POST.destination == 'international' %}selected{% endif %}>International</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold">
+                                        <i class="fas fa-calculator me-2"></i>Calculate Price
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        {% if result %}
+                        <div class="alert alert-success rounded-4 border-0 shadow-sm" role="alert">
+                            <h4 class="alert-heading fw-bold text-success"><i class="fas fa-check-circle me-2"></i>Estimated Cost Breakdown</h4>
+                            <hr>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-white rounded-3 h-100">
+                                        <p class="mb-1 text-muted small text-uppercase fw-bold">Service Details</p>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Service:</span>
+                                            <span class="fw-bold">{{ result.service }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Weight:</span>
+                                            <span class="fw-bold">{{ result.weight }} kg</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <span>Destination:</span>
+                                            <span class="fw-bold">{{ result.destination }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-white rounded-3 h-100">
+                                        <p class="mb-1 text-muted small text-uppercase fw-bold">Cost Breakdown</p>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Base Price:</span>
+                                            <span>₹{{ result.base_price|floatformat:2 }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Weight Charge (₹10/kg):</span>
+                                            <span>₹{{ result.weight_cost|floatformat:2 }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between border-top pt-2 mt-2">
+                                            <span>Multiplier:</span>
+                                            <span class="badge bg-secondary">x{{ result.multiplier }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-success text-white rounded-3 p-4 mt-3 text-center shadow-sm">
+                                <span class="text-white-50 small text-uppercase fw-bold">Total Estimated Cost</span>
+                                <h1 class="fw-bold mb-0 display-4">₹{{ result.price|floatformat:2 }}</h1>
+                                <small class="text-white-50">*Prices are indicative and subject to change</small>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if error %}
+                        <div class="alert alert-danger rounded-4 border-0 shadow-sm" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

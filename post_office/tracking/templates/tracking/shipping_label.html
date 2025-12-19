@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}Shipping Label - {{ shipment.tracking_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="fw-bold mb-0">Shipping Label</h2>
+                    <button onclick="window.print()" class="btn btn-primary rounded-pill px-4">
+                        <i class="fas fa-print me-2"></i>Print Label
+                    </button>
+                </div>
+            </div>
+
+            <div id="shipping-label" class="card border-2 shadow-sm rounded-4" style="background: white; page-break-after: always;">
+                <div class="card-body p-5">
+                    <!-- Header -->
+                    <div class="mb-4 pb-3 border-bottom border-2">
+                        <h1 class="text-center fw-bold text-primary mb-0">SHIPPING LABEL</h1>
+                    </div>
+
+                    <div class="row mb-5">
+                        <!-- QR Code Section -->
+                        <div class="col-md-4 text-center mb-4 mb-md-0">
+                            <div class="mb-3">
+                                <img src="data:image/png;base64,{{ qr_code }}" 
+                                     alt="QR Code" 
+                                     class="img-fluid" 
+                                     style="max-width: 200px; border: 2px solid #000;">
+                            </div>
+                            <p class="text-muted small">Scan to track your shipment</p>
+                        </div>
+
+                        <!-- Tracking Number Section -->
+                        <div class="col-md-8">
+                            <div class="mb-4">
+                                <small class="text-muted text-uppercase fw-bold">Tracking Number</small>
+                                <h2 class="fw-bold text-primary mb-0" style="font-size: 2rem; letter-spacing: 2px;">
+                                    {{ shipment.tracking_number }}
+                                </h2>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <small class="text-muted text-uppercase fw-bold">Service</small>
+                                    <p class="fw-bold mb-0">{{ shipment.service.name }}</p>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <small class="text-muted text-uppercase fw-bold">Status</small>
+                                    <p class="fw-bold mb-0">
+                                        <span class="badge bg-primary">{{ shipment.get_current_status_display }}</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <small class="text-muted text-uppercase fw-bold">Weight</small>
+                                    <p class="fw-bold mb-0">{{ shipment.weight }} kg</p>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <small class="text-muted text-uppercase fw-bold">Price</small>
+                                    <p class="fw-bold text-success mb-0">₹ {{ shipment.price }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" style="border: 2px dashed #dee2e6;">
+
+                    <div class="row mb-4">
+                        <!-- FROM Section -->
+                        <div class="col-md-6 mb-4">
+                            <div class="p-3 border border-2 rounded-3">
+                                <h5 class="fw-bold mb-3 text-uppercase">FROM</h5>
+                                <p class="fw-bold mb-1">{{ shipment.sender.get_full_name|default:"Sender" }}</p>
+                                {% if shipment.sender.userprofile.phone %}
+                                    <p class="small text-muted mb-1">
+                                        <i class="fas fa-phone me-2"></i>{{ shipment.sender.userprofile.phone }}
+                                    </p>
+                                {% endif %}
+                                {% if shipment.sender.email %}
+                                    <p class="small text-muted mb-0">
+                                        <i class="fas fa-envelope me-2"></i>{{ shipment.sender.email }}
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- TO Section -->
+                        <div class="col-md-6 mb-4">
+                            <div class="p-3 border border-2 rounded-3" style="border-color: #dc3545 !important; background-color: #fff5f5;">
+                                <h5 class="fw-bold mb-3 text-uppercase text-danger">TO</h5>
+                                <p class="fw-bold mb-1">{{ shipment.recipient_name }}</p>
+                                <p class="small text-muted mb-1">
+                                    <i class="fas fa-map-marker-alt me-2"></i>
+                                    <span style="white-space: pre-wrap;">{{ shipment.recipient_address }}</span>
+                                </p>
+                                <p class="small text-muted mb-0">
+                                    <i class="fas fa-phone me-2"></i>{{ shipment.recipient_phone }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Package Contents -->
+                    <div class="mb-4">
+                        <h5 class="fw-bold text-uppercase mb-2">Package Contents</h5>
+                        <div class="p-3 bg-light rounded-3 border">
+                            <p class="mb-0" style="white-space: pre-wrap;">{{ shipment.product_name }}</p>
+                            <p class="small text-muted mt-2 mb-0">Total Items: {{ shipment.quantity }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="mt-5 pt-3 border-top border-2 text-center">
+                        <p class="text-muted small mb-1">Created: {{ shipment.created_at|date:"M d, Y - H:i" }}</p>
+                        <p class="text-muted small mb-0">Est. Delivery: {{ shipment.estimated_delivery|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Print Styles -->
+            <style media="print">
+                @page {
+                    size: A4;
+                    margin: 0;
+                }
+                
+                body {
+                    margin: 0;
+                    padding: 0;
+                }
+                
+                .container {
+                    max-width: 100%;
+                    padding: 0;
+                }
+                
+                #shipping-label {
+                    box-shadow: none;
+                    border: none;
+                }
+                
+                .btn, .navbar, .sidebar {
+                    display: none;
+                }
+            </style>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'tracking:tracking_result' shipment.tracking_number %}" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Tracking
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-focus print dialog on page load
+    window.addEventListener('load', function() {
+        // Uncomment the line below to auto-print on page load
+        // window.print();
+    });
+</script>
+{% endblock %}

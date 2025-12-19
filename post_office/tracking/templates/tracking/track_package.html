@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Track Package - Secure E-Post Office{% endblock %}
+
+{% block content %}
+<div class="bg-primary py-5 text-white position-relative overflow-hidden">
+    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10" style="background: url('https://source.unsplash.com/random/1920x1080/?logistics') center/cover;"></div>
+    <div class="container position-relative z-1">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center py-5">
+                <h1 class="display-4 fw-bold mb-4">Track Your Shipment</h1>
+                <p class="lead mb-5 opacity-75">Enter your tracking number below to get real-time updates on your package's journey.</p>
+                
+                <div class="card border-0 shadow-lg rounded-4 p-2">
+                    <div class="card-body p-4">
+                        <form action="{% url 'tracking:track_package' %}" method="GET" class="d-flex flex-column flex-md-row gap-3">
+                            <div class="flex-grow-1 position-relative">
+                                <i class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                                <input type="text" name="tracking_number" class="form-control form-control-lg ps-5 rounded-pill bg-light border-0" placeholder="Enter Tracking Number (e.g., SP1234567890)" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg px-5 fw-bold rounded-pill shadow-sm">
+                                Track Now
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="mt-5">
+                    <p class="mb-0 opacity-75">Don't have a tracking number? <a href="{% url 'services:contact' %}" class="text-white fw-bold text-decoration-underline">Contact Support</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="p-4 bg-white rounded-4 shadow-sm h-100">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 64px; height: 64px;">
+                        <i class="fas fa-shipping-fast fa-2x"></i>
+                    </div>
+                    <h5 class="fw-bold">Real-Time Updates</h5>
+                    <p class="text-muted mb-0">Get the latest status of your package as it moves through our network.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 bg-white rounded-4 shadow-sm h-100">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3" style="width: 64px; height: 64px;">
+                        <i class="fas fa-shield-alt fa-2x"></i>
+                    </div>
+                    <h5 class="fw-bold">Secure Tracking</h5>
+                    <p class="text-muted mb-0">Your tracking information is encrypted and secure with us.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 bg-white rounded-4 shadow-sm h-100">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info rounded-circle mb-3" style="width: 64px; height: 64px;">
+                        <i class="fas fa-history fa-2x"></i>
+                    </div>
+                    <h5 class="fw-bold">Detailed History</h5>
+                    <p class="text-muted mb-0">View the complete journey of your shipment from origin to destination.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

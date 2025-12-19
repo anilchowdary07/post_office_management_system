@@ -1,0 +1,364 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff Dashboard - Secure E-Post Office{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Messages -->
+    {% if messages %}
+    <div class="row mb-3">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse rounded-3 shadow-sm ms-3 mb-3" style="min-height: 80vh;">
+            <div class="position-sticky pt-3">
+                <div class="text-center mb-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 64px; height: 64px;">
+                        <i class="fas fa-user-tie fa-2x"></i>
+                    </div>
+                    <h6 class="fw-bold mb-0">Staff Portal</h6>
+                    <small class="text-muted">Logged in as: {{ user.username }}</small>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active fw-bold text-primary" href="{% url 'services:staff_dashboard' %}">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary" href="{% url 'tracking:staff_counter_booking' %}">
+                            <i class="fas fa-counter me-2"></i>
+                            Counter Booking
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary" href="{% url 'admin:tracking_shipment_changelist' %}">
+                            <i class="fas fa-truck me-2"></i>
+                            Manage Shipments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary" href="{% url 'admin:auth_user_changelist' %}">
+                            <i class="fas fa-users me-2"></i>
+                            User Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary" href="{% url 'admin:audit_auditlog_changelist' %}">
+                            <i class="fas fa-file-invoice-dollar me-2"></i>
+                            Audit Logs
+                        </a>
+                    </li>
+                </ul>
+
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted text-uppercase">
+                    <span>Quick Links</span>
+                </h6>
+                <ul class="nav flex-column mb-2">
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary" href="{% url 'services:price_calculator' %}">
+                            <i class="fas fa-calculator me-2"></i>
+                            Price Calculator
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary" href="{% url 'admin:index' %}">
+                            <i class="fas fa-cog me-2"></i>
+                            Admin Panel
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2 fw-bold text-primary">Dashboard Overview</h1>
+                <div class="text-muted small">
+                    <i class="fas fa-calendar-alt me-1"></i>
+                    <span id="current-date"></span>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm h-100 border-start border-4 border-primary">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted small mb-1 text-uppercase fw-bold">Total Shipments</p>
+                                    <h3 class="mb-0 fw-bold">{{ shipments_count }}</h3>
+                                </div>
+                                <div class="bg-light rounded-circle p-3 text-primary">
+                                    <i class="fas fa-box fa-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm h-100 border-start border-4 border-success">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted small mb-1 text-uppercase fw-bold">Delivered</p>
+                                    <h3 class="mb-0 fw-bold">{{ delivered_count }}</h3>
+                                </div>
+                                <div class="bg-light rounded-circle p-3 text-success">
+                                    <i class="fas fa-check-circle fa-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted small mb-1 text-uppercase fw-bold">Pending</p>
+                                    <h3 class="mb-0 fw-bold">{{ pending_count }}</h3>
+                                </div>
+                                <div class="bg-light rounded-circle p-3 text-warning">
+                                    <i class="fas fa-clock fa-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm h-100 border-start border-4 border-info">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted small mb-1 text-uppercase fw-bold">Total Revenue</p>
+                                    <h3 class="mb-0 fw-bold">₹{{ total_revenue|floatformat:0 }}</h3>
+                                </div>
+                                <div class="bg-light rounded-circle p-3 text-info">
+                                    <i class="fas fa-rupee-sign fa-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Filter -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <form method="get" class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label for="search" class="form-label fw-bold">Search Shipment</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="search" 
+                                   name="search" 
+                                   placeholder="Tracking number, sender, recipient..."
+                                   value="{{ search_query }}">
+                            <small class="text-muted">Search by tracking number, username, email, or recipient name</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="status" class="form-label fw-bold">Filter by Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="">All Statuses</option>
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100 rounded-3">
+                                <i class="fas fa-search me-2"></i>Search
+                            </button>
+                            <a href="{% url 'services:staff_dashboard' %}" class="btn btn-outline-secondary w-100 rounded-3">
+                                <i class="fas fa-redo me-2"></i>Reset
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Shipments Table -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold text-secondary">
+                        {% if search_query or status_filter %}
+                            Filtered Shipments ({{ shipments.count }})
+                        {% else %}
+                            All Shipments ({{ shipments.count }})
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="border-0 ps-4">Tracking #</th>
+                                <th class="border-0">Sender</th>
+                                <th class="border-0">Recipient</th>
+                                <th class="border-0">Service</th>
+                                <th class="border-0">Status</th>
+                                <th class="border-0">Price</th>
+                                <th class="border-0">Date</th>
+                                <th class="border-0 text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for shipment in shipments %}
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="fw-bold text-primary">{{ shipment.tracking_number }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ shipment.sender.get_full_name|default:shipment.sender.username }}</div>
+                                    <small class="text-muted">{{ shipment.sender.email }}</small>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ shipment.recipient_name }}</div>
+                                    <small class="text-muted">{{ shipment.recipient_phone }}</small>
+                                </td>
+                                <td>{{ shipment.service.name }}</td>
+                                <td>
+                                    <form method="post" 
+                                          action="{% url 'services:update_shipment_status' shipment.tracking_number %}"
+                                          class="status-form d-inline">
+                                        {% csrf_token %}
+                                        <select class="form-select form-select-sm status-select" 
+                                                name="status" 
+                                                data-tracking="{{ shipment.tracking_number }}"
+                                                style="width: auto;">
+                                            {% for value, label in status_choices %}
+                                                <option value="{{ value }}" {% if shipment.current_status == value %}selected{% endif %}>
+                                                    {{ label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </form>
+                                </td>
+                                <td class="fw-bold text-success">₹{{ shipment.price|floatformat:2 }}</td>
+                                <td class="text-muted small">{{ shipment.created_at|date:"M d, Y" }}</td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{% url 'tracking:tracking_result' shipment.tracking_number %}" 
+                                           class="btn btn-outline-primary rounded-3" 
+                                           title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'tracking:download_shipping_label' shipment.tracking_number %}" 
+                                           class="btn btn-outline-success rounded-3" 
+                                           title="Download Label">
+                                            <i class="fas fa-barcode"></i>
+                                        </a>
+                                        <a href="{% url 'admin:tracking_shipment_change' shipment.id %}" 
+                                           class="btn btn-outline-info rounded-3" 
+                                           title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="fas fa-inbox fa-3x mb-3 opacity-50"></i>
+                                    <p class="mb-0">No shipments found matching your criteria.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusSelects = document.querySelectorAll('.status-select');
+        
+        statusSelects.forEach(select => {
+            select.addEventListener('change', function() {
+                const form = this.closest('.status-form');
+                const trackingNumber = this.dataset.tracking;
+                
+                const formData = new FormData(form);
+                
+                fetch(`/staff/shipment/${trackingNumber}/update-status/`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification(`Shipment ${trackingNumber} updated to ${data.status_display}`, 'success');
+                    } else {
+                        showNotification(`Error: ${data.error}`, 'danger');
+                        location.reload();
+                    }
+                })
+                .catch(error => {
+                    showNotification('Error updating shipment', 'danger');
+                    console.error('Error:', error);
+                    location.reload();
+                });
+            });
+        });
+        
+        function showNotification(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            const container = document.querySelector('main');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => alertDiv.remove(), 4000);
+        }
+
+        const dateElement = document.getElementById('current-date');
+        if (dateElement) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date().toLocaleDateString('en-US', options);
+            dateElement.textContent = today;
+        }
+    });
+</script>
+
+<style>
+    .status-select {
+        border-radius: 20px !important;
+        padding: 0.25rem 0.75rem !important;
+        font-size: 0.875rem !important;
+        cursor: pointer;
+    }
+
+    .status-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+{% endblock %}
